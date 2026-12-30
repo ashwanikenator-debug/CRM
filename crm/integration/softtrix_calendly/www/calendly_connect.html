@@ -1,0 +1,36 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<h1>Connect Calendly to Softtrix CRM</h1>
+<p>Connect every event type hosted by this Calendly user: jewellery, supplements, White-label SEO and future links. New event types alone do not create leads; actual invitee bookings do.</p><p id="connection-status"><strong>Recorded subscription:</strong> {{ connection_status.state | e }} · <strong>Live webhook receipts:</strong> {{ connection_status.webhook_receipts }} · <strong>API backfills:</strong> {{ connection_status.api_backfills }} · <strong>Verified missing bookings queued:</strong> {{ connection_status.pending_backfills }}</p>
+<p>Generate a Calendly personal access token with users:read, scheduled_events:read and webhooks:write access (write includes webhook read). Enter it here only; it is used once and is not stored.</p>
+<form id="connect-form" autocomplete="off">
+  <label>Configured public HTTPS callback URL <input class="form-control" id="callback" type="url" readonly required value="{{ callback | e }}"></label><br>
+  <label>Calendly personal access token <input class="form-control" id="token" type="password" autocomplete="off" required></label><br>
+  <button class="btn btn-primary" type="submit">Connect all event types and import verified missing bookings</button>
+</form>
+<p id="result" role="status"></p><section aria-label="Verified imported bookings"><h2>Verified imported bookings</h2><ul id="imported-bookings"></ul></section>
+<script>
+function renderConnectionStatus(state){
+  const header=document.getElementById('connection-status');
+  header.textContent='Recorded subscription: '+state.state+' · Account: '+(state.account || 'not connected')+' · Stored bookings: '+state.bookings+' · Verified API imports: '+state.api_backfills+' · Live webhook receipts: '+state.webhook_receipts+' · Pending verified imports: '+state.pending_backfills;
+  const list=document.getElementById('imported-bookings');list.replaceChildren();
+  for(const item of state.latest_imports || []){const li=document.createElement('li'),link=document.createElement('a');link.href='/crm/leads/'+encodeURIComponent(item.lead);link.textContent=item.event_type+' — Open lead '+item.lead;li.append(link);list.append(li)}
+}
+async function refreshConnectionStatus(){const response=await fetch('/api/method/softtrix_calendly.connect.get_status',{cache:'no-store'});if(response.ok)renderConnectionStatus((await response.json()).message)}
+refreshConnectionStatus().catch(()=>{});
+
+document.getElementById('connect-form').onsubmit=async function(e){
+  e.preventDefault(); const field=document.getElementById('token');
+  const data={token:field.value,callback_url:document.getElementById('callback').value}; field.value='';
+  const button=this.querySelector('button'); const label=button.textContent; button.disabled=true; button.textContent='Connecting…'; document.getElementById('result').textContent='Checking authorization, subscription and verified bookings…';
+  try {
+    const r=await fetch('/api/method/softtrix_calendly.connect.subscribe',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':{{ csrf | tojson }}},body:JSON.stringify(data)});
+    const body=await r.json(); document.getElementById('result').textContent=body.message?.message || 'Request failed. Check your administrator login.'; if(body.message?.connection_status)renderConnectionStatus(body.message.connection_status);
+  } catch(e){ document.getElementById('result').textContent='Request failed. Check connection before retrying.'; }
+  finally { data.token=''; button.disabled=false; button.textContent=label; await refreshConnectionStatus().catch(()=>{}); }
+};
+</script>
+{% endblock %}
+
+

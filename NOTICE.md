@@ -1,0 +1,4 @@
+# Notices and scope
+CRM upstream: Frappe CRM v15.1.3 (GPL-3.0), Frappe v15.132.0 (MIT). Upstream source is obtained from its official repositories, not copied here. UI patches derived from CRM remain covered by its license; see LICENSE. Custom app declares MIT in hooks.py. Mobile depends on Vue/Capacitor and other packages under their respective licenses; retain dependency notices when distributing builds.
+
+This is a sanitized source snapshot, not a database backup or the production runtime. Business email/domain/server addresses and customer-specific checks were replaced with examples. The private captured staff signature is deliberately replaced with a placeholder. No credentials, customer exports, communications, original answers, private assets, SDKs or installable builds are included.

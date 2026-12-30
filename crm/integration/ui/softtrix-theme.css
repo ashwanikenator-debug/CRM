@@ -1,0 +1,85 @@
+/* CRM-only design tokens. No Frappe Desk, email content or business-state overrides. */
+.softtrix-crm{--st-canvas:#eef3f7;--st-card:#fff;--st-soft:#f5f8fb;--st-line:#dce5ed;--st-ink:#20374a;--st-muted:#536b7d;--st-accent:#126c70;--st-tint:#e6f4f3;--st-shadow:0 3px 14px #18384d0a;background:var(--st-canvas);color:var(--st-ink)}
+.dark .softtrix-crm,.softtrix-crm.dark,[data-theme="dark"] .softtrix-crm{--st-canvas:#111d29;--st-card:#192938;--st-soft:#203343;--st-line:#344b5d;--st-ink:#e1edf5;--st-muted:#adc1d1;--st-accent:#73d2cf;--st-tint:#193e43;--st-shadow:0 3px 14px #0002}
+.softtrix-crm .softtrix-workspace{background:var(--st-canvas);min-width:0}
+.softtrix-crm .softtrix-app-header{background:var(--st-card);border-bottom:1px solid var(--st-line);box-shadow:0 2px 8px #18384d05;position:relative;z-index:1}
+.softtrix-crm .softtrix-app-header header{min-height:54px;padding-top:10px;padding-bottom:10px}
+.softtrix-crm .softtrix-nav{background:#173346;border-right:1px solid #24465b;--surface-sidebar:#173346;--surface-gray-1:#173346;--surface-gray-2:#23475b;--surface-elevation-3:#245264;--ink-gray-9:#f2f7fa;--ink-gray-8:#e6f0f5;--ink-gray-7:#d2e2ec;--ink-gray-6:#c1d3e0;--ink-gray-5:#aac1d1;--ink-gray-4:#aac1d1;--outline-gray-1:#2c4d61;color:#e6f0f5}
+.softtrix-crm .softtrix-nav [data-slot="sidebar-item"]{min-height:32px;margin-bottom:2px}
+.softtrix-crm .softtrix-nav [data-slot="sidebar-item"][data-state="active"]{background:#245b68;box-shadow:inset 3px 0 #71d4cc;color:#fff}
+.softtrix-crm .softtrix-nav [aria-current="page"]{font-weight:650}
+.softtrix-crm .softtrix-nav .bg-surface-elevation-2{background:#214256;border:1px solid #36596d}
+.softtrix-crm .softtrix-lead-list .softtrix-list-row{background:var(--st-card);margin-top:4px;border:1px solid var(--st-line);border-radius:8px}
+.softtrix-crm .softtrix-lead-list .softtrix-list-row:hover,.softtrix-crm .softtrix-lead-list .softtrix-list-row[data-selected="true"]{background:var(--st-tint)}
+.softtrix-crm .softtrix-lead-tabs{background:var(--st-canvas)}
+.softtrix-crm .softtrix-lead-tabs [role="tablist"]{background:var(--st-card);border-bottom:1px solid var(--st-line)}
+.softtrix-crm .softtrix-lead-tabs [role="tab"][aria-selected="true"]{color:var(--st-accent);font-weight:700;background:var(--st-tint);border-radius:6px 6px 0 0}
+.softtrix-crm .softtrix-lead-tabs [data-slot="tab-indicator"]>div{background:var(--st-accent)}
+.softtrix-crm .softtrix-lead-sidebar{background:var(--st-card);border-left:1px solid var(--st-line)}
+.softtrix-crm .softtrix-lead-list{background:var(--st-canvas);padding-top:12px}
+.softtrix-crm .softtrix-list-header{background:var(--st-soft);border:1px solid var(--st-line);border-radius:9px 9px 0 0;color:var(--st-muted)}
+.softtrix-crm .softtrix-lead-list [data-slot="list-row"],.softtrix-crm .softtrix-lead-list [role="row"]{background:var(--st-card);border-color:var(--st-line)}
+.softtrix-crm .softtrix-lead-list [data-slot="list-row"]:hover,.softtrix-crm .softtrix-lead-list [role="row"]:hover{background:var(--st-tint)}
+.softtrix-crm .calendly-main.calendly-main,.softtrix-crm .call-links.call-links{background:var(--st-card);color:var(--st-ink);border:1px solid var(--st-line);box-shadow:var(--st-shadow);border-radius:12px;margin:20px 0;padding:24px}
+.softtrix-crm .call-links.call-links{margin:20px}
+.softtrix-crm .calendly-main .eyebrow{color:var(--st-accent);letter-spacing:.1em}
+.softtrix-crm .calendly-main .panel-heading h2{font-size:24px;letter-spacing:-.02em}
+.softtrix-crm .calendly-main .facts{gap:12px;margin:20px 0}
+.softtrix-crm .calendly-main .facts>div{padding:12px 14px;background:var(--st-soft);border:1px solid var(--st-line);border-radius:8px}
+.softtrix-crm .calendly-main .facts dt,.softtrix-crm .calendly-main .facts small,.softtrix-crm .calendly-main .mail-scope,.softtrix-crm .call-links p,.softtrix-crm .call-links small{color:var(--st-muted)}
+.softtrix-crm .calendly-main .priority{background:var(--st-tint);border-left:4px solid var(--st-accent);padding:20px;border-radius:8px}
+.softtrix-crm .calendly-main .priority p{font-size:19px;font-weight:550}
+.softtrix-crm .calendly-main .answers li{padding:18px;margin:12px 0;background:var(--st-soft);border:1px solid var(--st-line);border-radius:9px}
+.softtrix-crm .calendly-main .question-number{background:var(--st-tint);color:var(--st-accent);font-weight:700}
+.softtrix-crm .calendly-main .answers p{margin-top:10px;color:var(--st-ink)}
+.softtrix-crm .calendly-main .mail-history{background:var(--st-soft);border-color:var(--st-line);border-radius:10px}
+.softtrix-crm .calendly-main .last-conversation{background:var(--st-card);padding:12px;border-left:3px solid var(--st-accent);border-radius:4px}
+.softtrix-crm .calendly-main button,.softtrix-crm .call-links button{border-color:var(--st-line);background:var(--st-card);color:var(--st-accent);font-weight:600}
+.softtrix-crm .mail-history .panel-heading button,.softtrix-crm .call-links .heading>button,.softtrix-crm .call-links button[type="submit"]{background:#14777c;color:#fff;border-color:#14777c}
+.softtrix-crm .call-links input{background:var(--st-card);border-color:var(--st-line);color:var(--st-ink)}
+.softtrix-crm .calendly-main a,.softtrix-crm .call-links a{color:var(--st-accent)}
+.softtrix-crm .calendly-main .sent-positive{color:#16703b;background:#e7f5eb;border-radius:4px;padding:2px 5px}
+.softtrix-crm .calendly-main .received-zero{color:#a62b22;background:#fff0ed;border-radius:4px;padding:2px 5px}
+.softtrix-crm :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--st-accent);outline-offset:3px}
+@media(max-width:900px){.softtrix-crm .calendly-main.calendly-main{padding:18px;margin:12px 0}.softtrix-crm .calendly-main .panel-heading h2{font-size:21px}}
+
+/* Compact Data: full original answers remain visible; only audit/history collapses. */
+.softtrix-crm .calendly-main.calendly-main{padding:16px 18px;margin:12px 0}
+.softtrix-crm .calendly-main .panel-heading h2{font-size:19px;line-height:1.3;margin-top:3px}
+.softtrix-crm .calendly-main .facts{gap:7px;margin:12px 0}
+.softtrix-crm .calendly-main .facts>div{padding:8px 10px;border-radius:6px}
+.softtrix-crm .calendly-main .facts dt{font-size:11px;margin-bottom:2px}
+.softtrix-crm .calendly-main .facts dd{font-size:13px;line-height:1.4}
+.softtrix-crm .calendly-main .facts small{font-size:10px;margin-top:2px}
+.softtrix-crm .calendly-main .answers-title{font-size:15px;margin:14px 0 8px}
+.softtrix-crm .calendly-main .answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.softtrix-crm .calendly-main .answers li{padding:10px 12px;margin:0;border-radius:6px}
+.softtrix-crm .calendly-main .answers h4{font-size:12px;line-height:1.4}
+.softtrix-crm .calendly-main .question{gap:7px}
+.softtrix-crm .calendly-main .question-number{min-width:19px;line-height:19px;font-size:10px}
+.softtrix-crm .calendly-main .answers p{font-size:14px;line-height:1.45;margin:5px 0 0 26px}
+.softtrix-crm .calendly-main .need-answer{background:var(--st-tint);border-left:3px solid var(--st-accent)}
+.softtrix-crm .calendly-main .need-answer .eyebrow{font-size:9px;margin-bottom:5px}
+.softtrix-crm .calendly-main .mail-history{padding:12px;margin:14px 0 0}
+.softtrix-crm .calendly-main .mail-history h3{font-size:15px}
+.softtrix-crm .calendly-main .mail-history p{font-size:12px;line-height:1.5}
+.softtrix-crm .calendly-main .last-conversation{padding:8px;margin:8px 0}
+.softtrix-crm .calendly-main .message{padding:8px 0}
+.softtrix-crm .softtrix-additional-fields{background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;padding:0 14px}
+@media(max-width:700px){.softtrix-crm .calendly-main .answers{grid-template-columns:1fr}}
+.softtrix-crm .softtrix-scroll-region:focus-visible{outline:2px solid var(--st-accent);outline-offset:-2px}
+/* Answers are distinct from question labels without adding another line. */
+.softtrix-crm .calendly-main .answers h4{color:var(--st-ink);font-weight:650}
+.softtrix-crm .calendly-main .answers p{color:var(--st-answer,#08675d);font-weight:600;border-left:2px solid var(--st-answer-line,#8fc9bf);padding-left:8px}
+.dark .softtrix-crm,.softtrix-crm.dark,[data-theme="dark"] .softtrix-crm{--st-answer:#7bdbcc;--st-answer-line:#3b8277}
+.softtrix-crm .calendly-main .arrival-meeting{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px}
+.softtrix-crm .softtrix-native-arrival{margin:12px 0;padding:12px 14px;background:var(--st-card);border:1px solid var(--st-line);border-radius:8px;font-size:13px}
+.softtrix-crm .softtrix-native-arrival dt{font-size:11px;color:var(--st-muted)}
+.softtrix-crm .softtrix-native-arrival dd{font-weight:600}
+.softtrix-crm .softtrix-native-arrival small{color:var(--st-muted)}
+@media(max-width:650px){.softtrix-crm .calendly-main .arrival-meeting{grid-template-columns:1fr}}
+.softtrix-crm .softtrix-lead-list .softtrix-list-row{min-height:60px}
+/* Lead identity has three lines; expand the native fixed-height grid itself. */
+.softtrix-crm .softtrix-lead-list .softtrix-list-row{min-height:76px}
+.softtrix-crm .softtrix-lead-list .softtrix-list-row .grid.items-center{height:auto!important;min-height:74px;padding-top:10px;padding-bottom:10px;box-sizing:border-box}
+.softtrix-crm .softtrix-lead-list .softtrix-list-row>.border-b{display:none}

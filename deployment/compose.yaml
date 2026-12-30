@@ -1,0 +1,124 @@
+name: meta-crm
+x-app: &app
+  image: softtrix-meta-crm:20261230-seo-label
+  restart: unless-stopped
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake]
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_PASSWORD:?private DB_PASSWORD required}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis-cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+  redis-queue:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - queue:/data
+  configurator:
+    <<: *app
+    restart: 'no'
+    entrypoint: [bash, -ec]
+    command:
+      - >
+        ls -1 apps > sites/apps.txt;
+        bench set-config -g db_host db;
+        bench set-config -gp db_port 3306;
+        bench set-config -g redis_cache redis://redis-cache:6379;
+        bench set-config -g redis_queue redis://redis-queue:6379;
+        bench set-config -g redis_socketio redis://redis-queue:6379;
+        bench set-config -gp socketio_port 9000;
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+  backend:
+    <<: *app
+    environment:
+      GUNICORN_WORKERS: '2'
+      GUNICORN_THREADS: '4'
+      GUNICORN_TIMEOUT: '120'
+      FORWARDED_ALLOW_IPS: '*'
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+  websocket:
+    <<: *app
+    # Frappe v15 uses its native Socket.IO bootstrap. The newer image wrapper's
+    # realtime precheck targets v16.53+, so do not apply that wrapper to v15.
+    entrypoint: [node]
+    command: [/home/frappe/frappe-bench/apps/frappe/socketio.js]
+    environment:
+      BACKEND: backend:8000
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+  queue-short:
+    <<: *app
+    command: [bench, worker, --queue, 'short,default']
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+  queue-long:
+    <<: *app
+    command: [bench, worker, --queue, long]
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+  frontend:
+    <<: *app
+    command: [nginx-entrypoint.sh]
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: crm.example.com
+      TRUST_UPSTREAM_FORWARDED_PROTO: 'on'
+      UPSTREAM_REAL_IP_ADDRESS: 172.16.0.0/12
+      UPSTREAM_REAL_IP_HEADER: X-Forwarded-For
+      UPSTREAM_REAL_IP_RECURSIVE: 'on'
+    ports:
+      - 127.0.0.1:8085:8080
+    depends_on:
+      - backend
+      - websocket
+  scheduler:
+    <<: *app
+    profiles: [automation]
+    command: [bench, schedule]
+  booking-email-dispatcher:
+    <<: *app
+    working_dir: /home/frappe/frappe-bench/sites
+    command: [/home/frappe/frappe-bench/env/bin/python, /workspace/automation-dispatcher.py]
+    environment:
+      SITE_NAME: crm.example.com
+    depends_on:
+      - backend
+volumes:
+  db:
+  sites:
+  logs:
+  queue:
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,3 @@
+export const privateKeys=['rows','tasks','selected','emails','links','related','records','automation','members','permissions','form','formValue','formExtra','password'];
+export function clearPrivateState(state){for(const key of privateKeys){if(!(key in state))continue;const value=state[key];if(value&&typeof value==='object'&&'value'in value)value.value=Array.isArray(value.value)?[]:typeof value.value==='string'?'':null;else state[key]=Array.isArray(value)?[]:typeof value==='string'?'':null}}
+export function clearLeadState(state){for(const key of ['emails','links','related'])if(state[key])state[key].value=key==='emails'?null:[]}

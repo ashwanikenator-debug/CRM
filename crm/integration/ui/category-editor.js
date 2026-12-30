@@ -1,0 +1,12 @@
+async function categoryAPI(method,data){const response=await fetch('/api/method/softtrix_calendly.category_templates.'+method,{method:'POST',headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':{{csrf | tojson}}},body:JSON.stringify(data)});if(!response.ok)throw Error('White Label template request failed. Check fields and administrator permission.');return(await response.json()).message}
+function renderCategoryEditor(template){
+ if(!template)return;const section=document.querySelector('[data-rule="First email"]');if(!section)return;
+ const details=node('details',null,section);details.dataset.categoryEditor='white-label';node('summary','White Label email · Edit / preview',details);
+ node('p','Approved agency-specific copy for White Label bookings only. One confirmation email; other categories keep their default copy.',details);
+ const form=node('form',null,details),sl=node('label','White Label subject',form),subject=node('input',null,sl);subject.value=template.subject;
+ const bl=node('label','White Label body',form),body=node('textarea',null,bl);body.value=template.body;body.rows=13;
+ node('p','Variables inside double braces: first_name, support_sentence, meeting_time, join_url, reschedule_url. Missing support answers use neutral agency wording.',form);
+ const save=node('button','Save White Label copy',form);save.type='submit';const preview=node('button','Preview White Label booking — no sending',form);preview.type='button';const output=node('div',null,details);
+ form.onsubmit=event=>{event.preventDefault();perform(async()=>{await categoryAPI('save_template',{subject:subject.value,body:body.value});$('result').textContent='White Label copy saved for future confirmations. No email sent; other categories unchanged.'})};
+ preview.onclick=()=>perform(async()=>{const booking=$('booking').selectedOptions[0];if(!booking)throw Error('Choose a White Label booking above.');const result=await categoryAPI('preview_template',{lead:booking.dataset.lead,booking:booking.value,subject:subject.value,body:body.value});output.replaceChildren();node('p','PREVIEW ONLY · '+result.subject,output);if(result.missing.length)node('p','Blocked missing values: '+result.missing.join(', '),output);const frame=node('iframe',null,output);frame.title='White Label confirmation preview';frame.sandbox='';frame.referrerPolicy='no-referrer';frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:; style-src &apos;unsafe-inline&apos;">'+result.html});
+}

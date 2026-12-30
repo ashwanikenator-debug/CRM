@@ -1,0 +1,41 @@
+
+FROM backend AS softtrix
+USER root
+COPY --chown=frappe:0 softtrix /workspace
+USER frappe
+RUN cd /home/frappe/frappe-bench \
+    && ln -s /workspace/integration apps/softtrix_calendly \
+    && env/bin/pip install -e apps/softtrix_calendly \
+    && printf '\nsofttrix_calendly\n' >> sites/apps.txt \
+    && ln -s ../assets sites/assets \
+    && python3 /workspace/patch-entry.py \
+    && python3 /workspace/patch-member-ui.py \
+    && python3 /workspace/patch-lead-main.py \
+    && python3 /workspace/patch-call-links-ui.py \
+    && python3 /workspace/patch-reply-ui.py \
+    && python3 /workspace/patch-reply-draft-ui.py \
+    && python3 /workspace/patch-thread-headers.py \
+    && python3 /workspace/patch-lead-tabs.py \
+    && python3 /workspace/patch-theme.py \
+    && python3 /workspace/patch-segments.py \
+    && python3 /workspace/patch-keyboard-scroll.py \
+    && python3 /workspace/patch-arrival.py \
+    && python3 /workspace/patch-member-access-ui.py \
+    && python3 /workspace/patch-member-routes.py \
+    && python3 /workspace/patch-email-automation.py \
+    && python3 /workspace/patch-white-label-choices.py \
+    && python3 /workspace/patch-lead-dashboard.py \
+    && bench build --app crm \
+    && env/bin/python -c "import frappe, crm; assert frappe.__version__ == '15.132.0'; assert crm.__version__ == '15.1.3'"
+
+
+
+
+
+
+
+USER root
+RUN python3 /workspace/patch-member-log-privacy.py
+USER frappe
+
+

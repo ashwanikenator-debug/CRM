@@ -1,0 +1,21 @@
+{
+  "appId": "com.softtrix.teamcrm",
+  "appName": "Softtrix CRM",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "CapacitorCookies": {
+      "enabled": true
+    }
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "loggingBehavior": "none"
+}

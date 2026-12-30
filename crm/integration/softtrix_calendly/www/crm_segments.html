@@ -1,0 +1,32 @@
+{% extends "templates/web.html" %}
+{% block page_content %}
+<div class="segment-admin">
+<a href="/crm/leads">← Back to CRM leads</a>
+<h1>Business category rules</h1>
+<p>Classify from verified Calendly UTM campaigns or event types. Lower priority runs first. Unmatched leads stay Uncategorised. Manual lead overrides always win.</p>
+<section><h2 id="rule-heading">Add a rule</h2>
+<form id="segment-rule-form">
+<label>Category label<input id="category" required maxlength="60" placeholder="e.g. Liquor"></label>
+<label>Match field<select id="match-field"><option>UTM campaign</option><option>Event type</option></select></label>
+<label>Match type<select id="match-type"><option>Prefix</option><option>Exact</option></select></label>
+<label>Verified value / prefix<input id="match-value" required maxlength="140" placeholder="e.g. au_liquor_"></label>
+<label>Priority<input id="priority" type="number" value="100" min="-10000" max="10000" required></label>
+<label class="enabled"><input id="enabled" type="checkbox" checked> Enabled</label>
+<div><button id="rule-save" type="submit">Save rule</button><button type="button" id="rule-reset">New rule</button></div>
+</form><p role="status" id="rule-result"></p></section>
+<section><h2>Current rules</h2><p>Use Edit to change or disable a rule. Disabling preserves its history.</p><div class="rule-scroll"><table><thead><tr><th>Category</th><th>Field</th><th>Match</th><th>Verified value</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody id="rule-list"></tbody></table></div></section>
+</div>
+<style>
+.segment-admin{--ink:#20374a;--line:#dce5ed;color:var(--ink);max-width:1080px;margin:24px auto;padding:24px;background:#eef3f7;border-radius:12px}.segment-admin h1{font-size:26px;font-weight:650;margin:16px 0}.segment-admin h2{font-size:18px;font-weight:600;margin:0 0 12px}.segment-admin p{font-size:13px;color:#536b7d}.segment-admin a{color:#126c70}.segment-admin section{padding:20px;background:white;border:1px solid var(--line);border-radius:10px;margin-top:20px}.segment-admin form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.segment-admin label{font-size:12px;font-weight:600}.segment-admin input:not([type=checkbox]),.segment-admin select{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:5px;background:white}.segment-admin .enabled{display:flex;align-items:center;gap:8px}.segment-admin button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#14777c;color:white;margin-right:8px}.segment-admin button:disabled{opacity:.5}.segment-admin .rule-scroll{overflow:auto}.segment-admin table{width:100%;font-size:12px}.segment-admin th,.segment-admin td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.segment-admin :is(a,button,input,select):focus-visible{outline:2px solid #126c70;outline-offset:3px}@media(max-width:700px){.segment-admin form{grid-template-columns:1fr}.segment-admin{padding:14px}}
+</style>
+<script>
+(()=>{const byId=id=>document.getElementById(id);let current=null,busy=false;
+async function api(method,body){const response=await fetch('/api/method/softtrix_calendly.segments.'+method,body?{method:'POST',headers:{'Content-Type':'application/json','X-Frappe-CSRF-Token':{{csrf | tojson}}},body:JSON.stringify(body)}:{});if(!response.ok)throw Error('Request failed');return (await response.json()).message}
+function edit(rule){current=rule.name;byId('rule-heading').textContent='Edit rule';for(const [id,key]of [['category','category'],['match-field','match_field'],['match-type','match_type'],['match-value','match_value'],['priority','priority']])byId(id).value=rule[key];byId('enabled').checked=!!rule.enabled;byId('category').focus()}
+function reset(){current=null;byId('segment-rule-form').reset();byId('rule-heading').textContent='Add a rule'}
+async function load(){const rules=await api('list_rules');byId('rule-list').replaceChildren();for(const rule of rules){const tr=document.createElement('tr');for(const text of [rule.category,rule.match_field,rule.match_type,rule.match_value,rule.priority,rule.enabled?'Enabled':'Disabled']){const td=document.createElement('td');td.textContent=text;tr.append(td)}const td=document.createElement('td'),button=document.createElement('button');button.type='button';button.textContent='Edit';button.onclick=()=>edit(rule);td.append(button);tr.append(td);byId('rule-list').append(tr)}}
+byId('rule-reset').onclick=reset;
+byId('segment-rule-form').onsubmit=async event=>{event.preventDefault();if(busy)return;busy=true;byId('rule-save').disabled=true;try{const result=await api('save_rule',{rule:current,category:byId('category').value,match_field:byId('match-field').value,match_type:byId('match-type').value,match_value:byId('match-value').value,priority:Number(byId('priority').value),enabled:byId('enabled').checked?1:0});byId('rule-result').textContent=result.message;reset();await load()}catch{byId('rule-result').textContent='Rule could not be saved. Check fields and administrator access.'}finally{busy=false;byId('rule-save').disabled=false}};
+load().catch(()=>byId('rule-result').textContent='Rules could not be loaded. Administrator access is required.');})();
+</script>
+{% endblock %}

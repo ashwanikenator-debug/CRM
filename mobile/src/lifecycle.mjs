@@ -1,0 +1,2 @@
+export function backAction({form,hasDraft,loginOpen,selected,screen}){if(form)return hasDraft?'confirm-discard':'close-form';if(loginOpen)return 'close-login';if(selected)return 'lead-list';if(screen!=='Home')return 'home';return 'exit'}
+export async function bindNativeLifecycle(app,{onResume,onBack}){const handles=[await app.addListener('appStateChange',event=>{if(event.isActive)onResume()}),await app.addListener('backButton',()=>onBack())];return async()=>{for(const handle of handles)await handle.remove()}}

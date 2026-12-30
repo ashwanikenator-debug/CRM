@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('./integration/softtrix_calendly/www/crm_email_automation.html',import.meta.url),'utf8');
+new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/{{csrf \| tojson}}/g,'"fixture-csrf"'));
+assert(html.includes('renderCategoryEditor(data.category_template);'));
+const source=fs.readFileSync(new URL('./integration/ui/category-editor.js',import.meta.url),'utf8').replace(/{{csrf \| tojson}}/g,'"fixture"');
+const elements=[],parent={};const node=(tag,text,p)=>{const el={tag,text,parent:p,dataset:{},setAttribute(){}};elements.push(el);return el};
+new Function('node','document','perform','$',source+';return renderCategoryEditor;')(node,{querySelector:()=>parent},()=>{throw Error('No action expected')},()=>({}))({subject:'Approved White Label subject',body:'Approved agency body'});
+assert(elements.some(el=>el.tag==='summary'&&el.text==='White Label email · Edit / preview'));
+assert(elements.some(el=>el.tag==='input'&&el.value==='Approved White Label subject'));
+assert(elements.some(el=>el.tag==='textarea'&&el.value==='Approved agency body'));
+assert(elements.some(el=>el.tag==='button'&&el.text==='Save White Label copy'));
+assert(elements.some(el=>el.tag==='button'&&el.text.includes('Preview White Label')));
+console.log('PASS whole inline JS syntax, draw hook, mounted category editor, populated subject/body and separate preview/save controls; no network/save/send');

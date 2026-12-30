@@ -1,0 +1,47 @@
+
+name: softtrix-crm
+services:
+  mariadb:
+    image: mariadb@sha256:456709ab146585d6189da05669b84384518baecd83670c9e5221f8c20a47cf1e
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed # Temporary fix for MariaDB 10.6
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+
+  redis:
+    image: redis@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+
+  frappe:
+    image: frappe/bench@sha256:f0c2dc6542ae8650ba2a591dad0ff801563c04cc87bb74b1ca99548b8f2e8dd2
+    command: bash /workspace/init.sh
+    environment:
+      - SHELL=/bin/bash
+      - DB_PASSWORD=${DB_PASSWORD}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    working_dir: /home/frappe
+    volumes:
+      - .:/workspace
+      - bench-data:/home/frappe/frappe-bench
+    ports:
+      - 127.0.0.1:8000:8000
+      - 127.0.0.1:9000:9000
+
+  booking-email-dispatcher:
+    image: frappe/bench@sha256:f0c2dc6542ae8650ba2a591dad0ff801563c04cc87bb74b1ca99548b8f2e8dd2
+    working_dir: /home/frappe/frappe-bench/sites
+    profiles: [booking-emails]
+    command: [/home/frappe/frappe-bench/env/bin/python, /workspace/automation-dispatcher.py]
+    environment:
+      SITE_NAME: crm.localhost
+    volumes:
+      - .:/workspace
+      - bench-data:/home/frappe/frappe-bench
+
+volumes:
+  mariadb-data:
+  bench-data:

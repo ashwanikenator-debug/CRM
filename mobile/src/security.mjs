@@ -1,0 +1,5 @@
+export const ORIGIN='https://crm.example.com';
+export function endpoint(path){if(!path.startsWith('/')||path.startsWith('//')||path.includes('\\')||path.includes('..'))throw Error('Invalid API path');return ORIGIN+path}
+export function externalURL(raw){try{const url=new URL(raw);if(url.protocol!=='https:'||url.username||url.password)throw Error();return url.href}catch{throw Error('Only valid HTTPS links can be opened.')}}
+export function extractCSRF(html){for(const pattern of [/window\[\s*["']csrf_token["']\s*\]\s*=\s*["']([A-Za-z0-9]+)["']/ ,/frappe\.csrf_token\s*=\s*["']([A-Za-z0-9]+)["']/ ,/["']csrf_token["']\s*:\s*["']([A-Za-z0-9]+)["']/]){const match=html.match(pattern);if(match&&match[1].length>=16)return match[1]}throw Error('Secure session token could not be established. No changes were sent.')}
+export function safeText(html){return String(html||'').replace(/<style[\s\S]*?<\/style>/gi,'').replace(/<script[\s\S]*?<\/script>/gi,'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim()}
