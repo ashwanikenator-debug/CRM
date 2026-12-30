@@ -4,17 +4,65 @@ from email.utils import getaddresses
 import frappe
 from softtrix_calendly import automation as mail
 C='Softtrix Wishes Campaign';D='Softtrix Wishes Delivery';S='Softtrix Wishes Settings'
-SOURCE='Wishes campaign (SMTP accepted)'
+O='Softtrix Wishes Occasion'
+PRESETS=(('preset-new-year','New Year'),('preset-good-friday','Good Friday'),('preset-festival-wishes','Festival Wishes'))
 
 def admin():frappe.only_for('System Manager')
 def install():
-    definitions={S:[('label','Data',None)],C:[('title','Data',None),('occasion','Data',None),('subject','Small Text',None),('body','Long Text',None),('selected_leads','Long Text',None),('include_signature','Check',None),('state','Data',None)],D:[('campaign','Link',C),('lead','Link','CRM Lead'),('email','Data',None),('state','Data',None),('reason','Small Text',None),('message_id','Data',None),('sent_at','Data',None),('communication','Link','Communication')]}
+    definitions={O:[('label','Data',None)],S:[('label','Data',None),('ai_api_key','Password',None),('ai_model','Data',None),('ai_enabled','Check',None),('ai_last_success','Datetime',None)],C:[('title','Data',None),('occasion','Data',None),('subject','Small Text',None),('body','Long Text',None),('selected_leads','Long Text',None),('include_signature','Check',None),('state','Data',None),('video_file','Attach',None)],D:[('campaign','Link',C),('lead','Link','CRM Lead'),('email','Data',None),('state','Data',None),('reason','Small Text',None),('message_id','Data',None),('sent_at','Data',None),('communication','Link','Communication')]}
     for name,specs in definitions.items():
         if not frappe.db.exists('DocType',name):
             fields=[dict(fieldname=n,label=n.replace('_',' ').title(),fieldtype=t,options=o) for n,t,o in specs]
+            if name==O:fields[0].update(reqd=1,unique=1)
             frappe.get_doc(dict(doctype='DocType',name=name,module='Softtrix Calendly',custom=1,autoname='hash' if name==C else 'prompt',fields=fields,track_changes=1,permissions=[dict(role='System Manager',read=1,write=1,create=1,report=1)])).insert(ignore_permissions=True)
+        else:
+            doc=frappe.get_doc('DocType',name);changed=False
+            for n,t,o in specs:
+                if not any(f.fieldname==n for f in doc.fields):doc.append('fields',dict(fieldname=n,label=n.replace('_',' ').title(),fieldtype=t,options=o));changed=True
+            if changed:doc.save(ignore_permissions=True);frappe.clear_cache(doctype=name)
     if not frappe.db.exists(S,'main'):frappe.get_doc(dict(doctype=S,name='main',label='Wishes marketing preferences')).insert(ignore_permissions=True)
+    for key,label in PRESETS:
+        if not frappe.db.exists(O,key) and not find_occasion(label):
+            frappe.get_doc(dict(doctype=O,name=key,label=label)).insert(ignore_permissions=True)
+    for row in frappe.get_all(C,fields=['occasion'],limit_page_length=0):
+        if row.occasion and not find_occasion(row.occasion):
+            label=occasion_name(row.occasion)
+            frappe.get_doc(dict(doctype=O,name=frappe.generate_hash(length=12),label=label)).insert(ignore_permissions=True)
     frappe.db.commit()
+
+def occasion_name(value):
+    if not isinstance(value,str) or any(ord(c)<32 or ord(c)==127 for c in value):frappe.throw('Enter a single-line occasion name.')
+    value=' '.join(value.split())
+    if not value or len(value)>80:frappe.throw('Enter an occasion name up to 80 characters.')
+    return value
+
+def occasion_rows():
+    return frappe.get_all(O,fields=['name','label'],order_by='label asc',limit_page_length=0)
+
+def find_occasion(label):
+    return next((row for row in occasion_rows() if row.label.casefold()==label.casefold()),None)
+
+@frappe.whitelist(methods=['POST'])
+def save_occasion(label,occasion=None):
+    admin();label=occasion_name(label)
+    doc=frappe.get_doc(O,occasion) if occasion else None
+    if doc:doc.check_permission('write')
+    existing=find_occasion(label)
+    if existing and (not doc or existing.name!=doc.name):
+        if doc:frappe.throw('An occasion with this name already exists. Choose it instead of renaming this occasion.')
+        return dict(name=existing.name,label=existing.label,created=False,existing=True)
+    if doc:
+        doc.label=label;doc.save()
+    else:
+        doc=frappe.get_doc(dict(doctype=O,name=frappe.generate_hash(length=12),label=label));doc.insert()
+    # Saved campaigns keep their original occasion text; only this occasion registry changes.
+    return dict(name=doc.name,label=doc.label,created=not bool(occasion),existing=False)
+
+def selected_occasion(value,old_value=None):
+    if old_value is not None and value==old_value:return old_value
+    value=occasion_name(value);existing=find_occasion(value)
+    if not existing:frappe.throw('Choose an occasion, or use Add occasion first.')
+    return existing.label
 
 def address(value):
     value=(value or '').strip().lower()
@@ -58,7 +106,11 @@ def get_state():
     admin()
     leads=frappe.get_list('CRM Lead',fields=['name','first_name','last_name','email','status','custom_business_segment'],order_by='creation desc',limit_page_length=1000)
     for row in leads:row['eligible']=bool(address(row.email)) and not suppressed(address(row.email))
-    return dict(draft_only=True,sender=mail.SENDER,campaigns=frappe.get_all(C,fields=['name','title','occasion','subject','body','selected_leads','include_signature','state'],order_by='modified desc',limit=100),leads=leads,deliveries=frappe.get_all(D,fields=['campaign','lead','state','reason','sent_at'],order_by='modified desc',limit=200))
+    from softtrix_calendly import wishes_ai,wishes_media
+    campaigns=frappe.get_all(C,fields=['name','title','occasion','subject','body','selected_leads','include_signature','state','video_file'],order_by='modified desc',limit=100)
+    for campaign in campaigns:campaign['video']=wishes_media.details(campaign.name) if campaign.video_file else None
+    return dict(draft_only=True,occasions=occasion_rows(),ai=wishes_ai.readiness(),video_limits=wishes_media.limits(),sender=mail.SENDER,campaigns=campaigns,leads=leads,deliveries=[])
+
 
 @frappe.whitelist(methods=['POST'])
 def save_campaign(title,occasion,subject,body,selected_leads=None,include_signature=1,campaign=None):
@@ -68,7 +120,7 @@ def save_campaign(title,occasion,subject,body,selected_leads=None,include_signat
     recipients(chosen)
     doc=frappe.get_doc(C,campaign) if campaign else frappe.get_doc(dict(doctype=C,state='Draft'))
     if doc.state!='Draft':frappe.throw('This campaign has already been submitted. Create a new draft to change content or audience.')
-    doc.update(dict(title=title.strip(),occasion=str(occasion)[:100],subject=subject,body=body,selected_leads=json.dumps(chosen),include_signature=int(str(include_signature).lower() in ('1','true'))))
+    doc.update(dict(title=title.strip(),occasion=selected_occasion(occasion,doc.occasion if campaign else None),subject=subject,body=body,selected_leads=json.dumps(chosen),include_signature=int(str(include_signature).lower() in ('1','true'))))
     doc.save() if campaign else doc.insert()
     return dict(name=doc.name,state=doc.state)
 
