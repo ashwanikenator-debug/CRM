@@ -15,7 +15,7 @@ else
 fi
 
 if [ ! -f frappe-bench/Procfile ]; then
-bench init --ignore-exist --python python3.12 --no-rollback --skip-redis-config-generation frappe-bench --frappe-branch version-15
+bench init --ignore-exist --python python3.12 --no-rollback --skip-redis-config-generation frappe-bench --frappe-branch v15.132.0
 fi
 
 cd frappe-bench
@@ -30,7 +30,7 @@ bench set-redis-socketio-host redis://redis:6379
 sed -i '/redis/d' ./Procfile
 sed -i '/watch/d' ./Procfile
 
-if [ ! -d apps/crm ]; then bench get-app https://github.com/frappe/crm --branch version-15; fi
+if [ ! -d apps/crm ]; then bench get-app https://github.com/frappe/crm --branch v15.1.3; fi
 
 if [ ! -f sites/crm.localhost/.site-created ]; then
 bench new-site crm.localhost --force \

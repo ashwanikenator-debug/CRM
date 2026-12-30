@@ -25,6 +25,8 @@ RUN cd /home/frappe/frappe-bench \
     && python3 /workspace/patch-email-automation.py \
     && python3 /workspace/patch-white-label-choices.py \
     && python3 /workspace/patch-lead-dashboard.py \
+    && python3 /workspace/patch-wishes.py \
+    && python3 /workspace/mount-category-editor.py \
     && bench build --app crm \
     && env/bin/python -c "import frappe, crm; assert frappe.__version__ == '15.132.0'; assert crm.__version__ == '15.1.3'"
 
