@@ -17,3 +17,6 @@ Wishes supports drafts, audience selection and previews only. It has no sending 
 `cd mobile`, `npm ci`, `npm test`, `npm run build`, `npx cap sync`. Android debug: configure Android SDK/JDK 21 and run `android/gradlew.bat assembleDebug` (Windows). iOS requires macOS/Xcode and signing; no IPA is promised. Configure the fixed HTTPS CRM origin in source before building. Web mode is labeled demo-only. Native physical-device authentication remains to be validated; full CRUD, conversion, private uploads and complete admin editors remain parity work. Existing test APK is intentionally excluded.
 
 See `NOTICE.md` for licensing and `SOURCE-MANIFEST.json` for the allowlisted snapshot manifest. No customer records or private staff signature captures are part of this backup.
+
+## Clean history
+This public source history was sanitized before publication. Use a fresh clone for future contributions. Do not merge or push branches from older private working copies: they may reintroduce private data. Preserve customer data and runtime credentials outside Git.

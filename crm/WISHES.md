@@ -12,3 +12,6 @@ Open **CRM navigation → Wishes**, or `/crm_wishes` while signed in as a System
 Safety: System Manager only, POST+CSRF writes, native lead read permissions, escaped message content, sandboxed preview with remote images blocked, no-store responses. Draft save/preview and Guest denial were checked against production with transaction rollback. No campaign/test record was retained. Existing booking automation settings/templates/jobs were not edited.
 
 Rebuild: install app; execute `softtrix_calendly.wishes.install`, run `patch-wishes.py`, then `bench build --app crm`. The patch is guarded and only marks a build necessary when nav/page content changes. Production uses the incremental `deployment/wishes-release/Dockerfile`; preserve the previous image and database backup for rollback. Browser visual review for this release remains pending because the connected browser runtime is unavailable; server checks and asset build passed.
+
+## Category selection
+Select all picks unique eligible emails across the current category, regardless of the search field. Clear selection removes all choices. Changing category clears selection. Partial selection is indicated by the native checkbox. Sending remains disabled. Synthetic offline tests cover category scope, duplicates, unavailable addresses, clear/partial and disabled sending.
