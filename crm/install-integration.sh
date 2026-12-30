@@ -34,6 +34,8 @@ bench --site crm.localhost execute softtrix_calendly.automation.install
 python3 /workspace/patch-email-automation.py
 python3 /workspace/patch-white-label-choices.py
 python3 /workspace/patch-lead-dashboard.py
+bench --site crm.localhost execute softtrix_calendly.wishes.install
+python3 /workspace/patch-wishes.py
 if [ -f .softtrix-member-build-needed ]; then
     bench build --app crm
     rm .softtrix-member-build-needed

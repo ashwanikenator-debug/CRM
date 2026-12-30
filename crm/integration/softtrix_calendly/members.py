@@ -112,7 +112,7 @@ def issue_setup_link(email):
     return dict(ok=True,username=user.name,setup_link=make_setup_link(user,base),expires_minutes=expiry_minutes(),message='Private setup link generated. Any previous setup link is now invalid. Share only with this member.')
 
 def protect_response(response,request):
-    if request.path in ('/crm_members','/update-password','/calendly_connect','/crm_email_automation','/crm_lead_dashboard') or request.path.startswith(('/api/method/softtrix_calendly.members.','/api/method/softtrix_calendly.connect.','/api/method/softtrix_calendly.automation.','/api/method/softtrix_calendly.category_templates.','/api/method/softtrix_calendly.lead_dashboard.')):
+    if request.path in ('/crm_members','/update-password','/calendly_connect','/crm_email_automation','/crm_lead_dashboard','/crm_wishes') or request.path.startswith(('/api/method/softtrix_calendly.members.','/api/method/softtrix_calendly.connect.','/api/method/softtrix_calendly.automation.','/api/method/softtrix_calendly.category_templates.','/api/method/softtrix_calendly.lead_dashboard.','/api/method/softtrix_calendly.wishes.')):
         response.headers['Cache-Control']='no-store, private';response.headers['Pragma']='no-cache';response.headers['Referrer-Policy']='no-referrer'
     elif request.path=='/crm' or request.path.startswith('/crm/'):
         response.headers['Cache-Control']='no-cache, must-revalidate'

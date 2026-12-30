@@ -1,6 +1,6 @@
 name: meta-crm
 x-app: &app
-  image: softtrix-meta-crm:20261230-seo-label
+  image: softtrix-meta-crm:20261230-wishes-draft
   restart: unless-stopped
   volumes:
     - sites:/home/frappe/frappe-bench/sites
